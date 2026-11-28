@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+backend/app/ai/.cache/
+
+# Secrets
+.env
+backend/.env
+
+# Generated data (rebuilt by scripts/seed.py or on first server start)
+backend/data/app.db
+backend/data/app.db-*
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Local scratch output
+docs/_pptbuild/
+docs/_template_preview/
+docs/_login_preview/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

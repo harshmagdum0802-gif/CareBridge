@@ -1,0 +1,15 @@
+# CareBridge AI backend. Python 3.14. Installed in backend/.venv.
+# Append only; add a trailing comment naming who added a package and why.
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.4
+python-multipart==0.0.34      # architect: CSV upload (FastAPI UploadFile)
+python-dotenv==1.2.4          # architect: backend/.env loading in app/config.py
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+anthropic==2.14.0
+httpx==0.29.0                 # FastAPI TestClient
+pytest==9.2.0

@@ -1,0 +1,737 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------------------------------------------------------------------------
+ * Design tokens. Light is the default; dark is a selected set, not a flip.
+ * Chart series and status colours follow a validated colour-blind-safe palette.
+ * ------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --bg: #f5f2ec;
+  --surface: #ffffff;
+  --surface-2: #f3f0e9;
+  --surface-3: #e9e5db;
+  --ink: #16211f;
+  --ink-2: #4d5c58;
+  --ink-3: #7d8a86;
+  --line: #e2ddd2;
+  --line-strong: #cfc9bb;
+  --accent: #0f5f5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe7;
+  --accent-text: #0c514e;
+  --focus: #1b64be;
+
+  --tier-low: #0aac23;
+  --tier-moderate: #fbb315;
+  --tier-high: #f18a59;
+  --tier-critical: #dc3c3d;
+  --tier-low-bg: #e4f5e6;
+  --tier-moderate-bg: #fdf1d3;
+  --tier-high-bg: #fde6da;
+  --tier-critical-bg: #fbe0e0;
+  --tier-low-ink: #0b5c18;
+  --tier-moderate-ink: #6f4b00;
+  --tier-high-ink: #8a3a12;
+  --tier-critical-ink: #931f20;
+
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-neutral: #8b9692;
+  --up: #dc3c3d;
+  --down: #257de0;
+  --grid: #ebe7dd;
+  --shadow: 0 1px 2px rgb(22 33 31 / 0.04), 0 6px 20px -8px rgb(22 33 31 / 0.1);
+  --shadow-lg: 0 20px 60px -20px rgb(22 33 31 / 0.35);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1413;
+  --surface: #181e1d;
+  --surface-2: #1f2726;
+  --surface-3: #283231;
+  --ink: #e9eeec;
+  --ink-2: #a9b5b1;
+  --ink-3: #7c8985;
+  --line: #2a3432;
+  --line-strong: #3a4644;
+  --accent: #58bfb3;
+  --accent-ink: #06201e;
+  --accent-soft: #1b3331;
+  --accent-text: #7fd6cb;
+  --focus: #6aabf1;
+
+  --tier-low-bg: #14301a;
+  --tier-moderate-bg: #3a2e0d;
+  --tier-high-bg: #3d2417;
+  --tier-critical-bg: #3f1a1b;
+  --tier-low-ink: #7fdc8e;
+  --tier-moderate-ink: #fbd06b;
+  --tier-high-ink: #f6b08d;
+  --tier-critical-ink: #f49a9b;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-neutral: #7c8985;
+  --up: #eb6263;
+  --down: #338ced;
+  --grid: #263130;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -10px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 24px 70px -20px rgb(0 0 0 / 0.75);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --font-sans: 'Inter Variable', 'Nirmala UI', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+*:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+::selection {
+  background: var(--accent-soft);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 9px;
+    font-weight: 550;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid transparent;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .btn-danger {
+    background: var(--tier-critical-bg);
+    color: var(--tier-critical-ink);
+    border-color: color-mix(in srgb, var(--tier-critical) 35%, transparent);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tier-critical) 22%, var(--surface));
+  }
+  .btn-sm {
+    padding: 0.38rem 0.6rem;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .input {
+    width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 0.5rem 0.65rem;
+    font-size: 13px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:hover {
+    border-color: var(--ink-3);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--tier-critical);
+  }
+  .label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 0.3rem;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.16rem 0.55rem;
+    font-size: 11.5px;
+    font-weight: 550;
+    line-height: 1.35;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .table tbody tr.row-hover:hover {
+    background: var(--surface-2);
+  }
+  .skeleton {
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  .prose-cb p {
+    margin: 0 0 0.6rem;
+  }
+  .prose-cb p:last-child {
+    margin-bottom: 0;
+  }
+  .prose-cb ul,
+  .prose-cb ol {
+    margin: 0 0 0.6rem;
+    padding-left: 1.15rem;
+  }
+  .prose-cb ul {
+    list-style: disc;
+  }
+  .prose-cb ol {
+    list-style: decimal;
+  }
+  .prose-cb li {
+    margin: 0.15rem 0;
+  }
+  .prose-cb h4 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin: 0.9rem 0 0.35rem;
+  }
+  .prose-cb h5 {
+    font-size: 0.78rem;
+    font-weight: 650;
+    margin: 0.8rem 0 0.3rem;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .prose-cb code {
+    background: var(--surface-2);
+    border-radius: 4px;
+    padding: 0 0.25rem;
+    font-size: 0.92em;
+  }
+  .prose-cb table {
+    border-collapse: collapse;
+    margin: 0 0 0.7rem;
+    font-size: 12.5px;
+  }
+  .prose-cb th,
+  .prose-cb td {
+    border: 1px solid var(--line);
+    padding: 0.3rem 0.55rem;
+    text-align: left;
+  }
+  .prose-cb th {
+    background: var(--surface-2);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slidein {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+.anim-rise {
+  animation: rise 0.28s ease-out both;
+}
+.anim-fade {
+  animation: fade 0.18s ease-out both;
+}
+.anim-slide {
+  animation: slidein 0.22s ease-out both;
+}
+.pulse-ring {
+  animation: pulse-ring 1.3s ease-out infinite;
+}
+/* ---- Sign-in page ----------------------------------------------------------- */
+/* The sign-in page always uses the night palette of the brand scene, whatever the app theme. */
+.login-root {
+  color-scheme: dark;
+  --bg: #08080a;
+  --surface: rgb(24 24 28 / 0.72);
+  --surface-2: rgb(34 34 40 / 0.6);
+  --surface-3: #2a2a31;
+  --ink: #f2f2f5;
+  --ink-2: #b8b8c2;
+  --ink-3: #85858f;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --accent: #7c6cf0;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(124 108 240 / 0.2);
+  --accent-text: #b8adff;
+  --focus: #9d8cff;
+  --tier-critical: #eb6263;
+  --tier-critical-bg: rgb(220 60 61 / 0.16);
+  --tier-critical-ink: #f6a5a6;
+  position: relative;
+  color: var(--ink);
+  background:
+    radial-gradient(560px 440px at 36% 72%, rgb(124 108 240 / 0.16), transparent 70%),
+    radial-gradient(700px 520px at 88% 12%, rgb(124 108 240 / 0.05), transparent 70%),
+    linear-gradient(160deg, #0e0e11 0%, #09090b 55%, #050506 100%);
+}
+.login-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(130% 100% at 40% 60%, #000 35%, transparent 100%);
+}
+.login-root > * {
+  position: relative;
+}
+.login-brand {
+  padding: 44px 52px;
+  color: #fff;
+}
+.login-scene {
+  pointer-events: none;
+}
+.login-root .login-card {
+  background: rgb(16 16 20 / 0.78);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.02) inset,
+    0 30px 80px -30px rgb(0 0 0 / 0.8),
+    0 0 60px -20px rgb(124 108 240 / 0.45);
+}
+.login-root .input {
+  background: rgb(255 255 255 / 0.035);
+}
+.login-root .input:focus {
+  background: rgb(255 255 255 / 0.05);
+}
+.login-root .login-submit {
+  background: linear-gradient(90deg, #7c6cf0 0%, #5b7cf3 60%, #4f8df5 100%);
+  box-shadow: 0 10px 30px -12px rgb(124 108 240 / 0.8);
+}
+.login-root .login-submit:hover:not(:disabled) {
+  filter: brightness(1.12);
+  box-shadow: 0 12px 34px -10px rgb(124 108 240 / 0.95);
+}
+.login-star {
+  position: absolute;
+  border-radius: 999px;
+  background: #7fd6cb;
+  box-shadow: 0 0 6px #58bfb3;
+  opacity: 0.5;
+  animation: login-twinkle 3.6s ease-in-out infinite;
+}
+.login-anchor {
+  position: absolute;
+  left: 72%;
+  top: 70%;
+  width: 0;
+  height: 0;
+}
+.login-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  border: 1px solid rgb(139 124 246 / 0.14);
+  transform: translate(-50%, -50%);
+}
+.login-dial {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  filter: drop-shadow(0 0 18px rgb(124 108 240 / 0.45));
+}
+.login-spin {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  animation: login-rotate 60s linear infinite;
+}
+.login-spin-60 {
+  animation-duration: 60s;
+}
+.login-spin-24 {
+  animation-duration: 24s;
+}
+.login-spin-18 {
+  animation-duration: 18s;
+}
+.login-spin-rev-12 {
+  animation-duration: 12s;
+  animation-direction: reverse;
+}
+.login-spin-rev-30 {
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+.login-core {
+  transform-box: view-box;
+  transform-origin: 150px 150px;
+  animation: login-breathe 2.8s ease-in-out infinite;
+}
+.login-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.88);
+  background: rgb(16 16 20 / 0.9);
+  border: 1px solid rgb(139 124 246 / 0.28);
+  box-shadow: 0 0 22px -4px rgb(124 108 240 / 0.55);
+  animation: login-float 6s ease-in-out infinite;
+}
+.login-live {
+  animation: pulse-ring 1.6s ease-out infinite;
+  --accent: #9d8cff;
+}
+.login-bubble {
+  animation: login-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  box-shadow: 0 0 30px -10px rgb(124 108 240 / 0.6);
+}
+.login-stagger {
+  animation: login-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.login-card {
+  animation: login-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.login-shake {
+  animation: login-shake 0.38s ease-in-out;
+}
+.login-field input {
+  transition: border-color 0.15s, box-shadow 0.2s, transform 0.2s;
+}
+.login-field:focus-within svg {
+  color: var(--accent);
+}
+.login-oauth,
+.login-demo {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.login-oauth:hover:not(:disabled),
+.login-demo:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.login-oauth:active:not(:disabled),
+.login-demo:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+.login-oauth:disabled,
+.login-demo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.login-submit .login-arrow {
+  transition: transform 0.2s ease;
+}
+.login-submit:hover:not(:disabled) .login-arrow {
+  transform: translateX(3px);
+}
+.login-check {
+  animation: login-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both, pulse-ring 1.3s ease-out 0.4s 2;
+}
+.login-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: login-progress 0.9s ease-in-out both;
+}
+
+@keyframes login-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes login-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes login-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+@keyframes login-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes login-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes login-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes login-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes login-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spin,
+  .login-core,
+  .login-chip,
+  .login-star {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.recharts-wrapper:focus,
+.recharts-surface:focus,
+.recharts-wrapper *:focus {
+  outline: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px;
+    background: #fff;
+    color: #000;
+    border: 0;
+    box-shadow: none;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

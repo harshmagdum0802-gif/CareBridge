@@ -1,0 +1,2037 @@
+{
+  "model_version": "readmit-lr-2026.11.27",
+  "algorithm": "Logistic regression (L2, class-weighted) with Platt (sigmoid) calibration",
+  "explanation_method": "Exact additive log-odds contributions of the deployed logistic regression, relative to the average training patient and grouped by source feature (one-hot and engineered columns summed into their parent; the prior-visits total is split between inpatient, emergency and outpatient counts with an exact Shapley split). Contributions plus the baseline log-odds reproduce the uncalibrated score exactly; no sampling or surrogate model is involved (SHAP is not used).",
+  "trained_at": "2026-11-27T21:47:18Z",
+  "dataset": {
+    "name": "UCI Diabetes 130-US Hospitals for Years 1999-2008",
+    "source_url": "https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008",
+    "n_encounters_raw": 101766,
+    "n_encounters_used": 99343,
+    "n_patients": 69990,
+    "n_train": 69688,
+    "n_validation": 9834,
+    "n_test": 19821,
+    "exclusions": [
+      "2,423 encounters with a death or hospice discharge disposition (ids 11 (Expired), 13 (Hospice - home), 14 (Hospice - medical facility), 19 (Expired at home (hospice)), 20 (Expired in a medical facility (hospice)), 21 (Expired, place unknown (hospice))) because they cannot be readmitted"
+    ],
+    "target": "readmitted == \"<30\" (readmission within 30 days of discharge)",
+    "positive_rate": 0.1139,
+    "split": "grouped by patient_nbr, 70/10/20"
+  },
+  "features": [
+    {
+      "key": "age_band",
+      "label": "Age band",
+      "type": "category",
+      "required": true,
+      "default": "[60-70)",
+      "choices": [
+        {
+          "value": "[0-10)",
+          "label": "0-9 years"
+        },
+        {
+          "value": "[10-20)",
+          "label": "10-19 years"
+        },
+        {
+          "value": "[20-30)",
+          "label": "20-29 years"
+        },
+        {
+          "value": "[30-40)",
+          "label": "30-39 years"
+        },
+        {
+          "value": "[40-50)",
+          "label": "40-49 years"
+        },
+        {
+          "value": "[50-60)",
+          "label": "50-59 years"
+        },
+        {
+          "value": "[60-70)",
+          "label": "60-69 years"
+        },
+        {
+          "value": "[70-80)",
+          "label": "70-79 years"
+        },
+        {
+          "value": "[80-90)",
+          "label": "80-89 years"
+        },
+        {
+          "value": "[90-100)",
+          "label": "90-99 years"
+        }
+      ],
+      "what_if_editable": false,
+      "help": "Ten-year age band of the patient."
+    },
+    {
+      "key": "gender",
+      "label": "Gender",
+      "type": "category",
+      "required": true,
+      "default": "Unknown",
+      "choices": [
+        {
+          "value": "Female",
+          "label": "Female"
+        },
+        {
+          "value": "Male",
+          "label": "Male"
+        },
+        {
+          "value": "Unknown",
+          "label": "Unknown"
+        }
+      ],
+      "what_if_editable": false,
+      "help": "Recorded gender."
+    },
+    {
+      "key": "race",
+      "label": "Race",
+      "type": "category",
+      "required": false,
+      "default": "Unknown",
+      "choices": [
+        {
+          "value": "Caucasian",
+          "label": "Caucasian"
+        },
+        {
+          "value": "AfricanAmerican",
+          "label": "African American"
+        },
+        {
+          "value": "Hispanic",
+          "label": "Hispanic"
+        },
+        {
+          "value": "Asian",
+          "label": "Asian"
+        },
+        {
+          "value": "Other",
+          "label": "Other"
+        },
+        {
+          "value": "Unknown",
+          "label": "Unknown"
+        }
+      ],
+      "what_if_editable": false,
+      "help": "Recorded race; used for fairness monitoring as well as scoring."
+    },
+    {
+      "key": "payer_code",
+      "label": "Insurance / payer",
+      "type": "category",
+      "required": false,
+      "default": "Unknown",
+      "choices": [
+        {
+          "value": "MC",
+          "label": "Medicare"
+        },
+        {
+          "value": "MD",
+          "label": "Medicaid"
+        },
+        {
+          "value": "HM",
+          "label": "HMO"
+        },
+        {
+          "value": "UN",
+          "label": "Uninsured"
+        },
+        {
+          "value": "BC",
+          "label": "Blue Cross / Blue Shield"
+        },
+        {
+          "value": "SP",
+          "label": "Self-pay"
+        },
+        {
+          "value": "CP",
+          "label": "Private (commercial)"
+        },
+        {
+          "value": "SI",
+          "label": "Supplemental insurance"
+        },
+        {
+          "value": "DM",
+          "label": "Dual Medicare/Medicaid"
+        },
+        {
+          "value": "CM",
+          "label": "Champus / military"
+        },
+        {
+          "value": "CH",
+          "label": "CHAMPVA"
+        },
+        {
+          "value": "PO",
+          "label": "Point of service"
+        },
+        {
+          "value": "WC",
+          "label": "Workers compensation"
+        },
+        {
+          "value": "OT",
+          "label": "Other"
+        },
+        {
+          "value": "OG",
+          "label": "Other government"
+        },
+        {
+          "value": "MP",
+          "label": "Managed care (private)"
+        },
+        {
+          "value": "FR",
+          "label": "Free care"
+        },
+        {
+          "value": "Unknown",
+          "label": "Unknown"
+        }
+      ],
+      "what_if_editable": false,
+      "help": "Primary payer for this stay."
+    },
+    {
+      "key": "admission_type_id",
+      "label": "Admission type",
+      "type": "category",
+      "required": false,
+      "default": 1,
+      "choices": [
+        {
+          "value": 1,
+          "label": "Emergency"
+        },
+        {
+          "value": 2,
+          "label": "Urgent"
+        },
+        {
+          "value": 3,
+          "label": "Elective"
+        },
+        {
+          "value": 4,
+          "label": "Newborn"
+        },
+        {
+          "value": 5,
+          "label": "Not available"
+        },
+        {
+          "value": 6,
+          "label": "Not available"
+        },
+        {
+          "value": 7,
+          "label": "Trauma center"
+        },
+        {
+          "value": 8,
+          "label": "Not mapped"
+        }
+      ],
+      "what_if_editable": false,
+      "help": "How the patient was admitted."
+    },
+    {
+      "key": "admission_source_id",
+      "label": "Admission source",
+      "type": "category",
+      "required": false,
+      "default": 7,
+      "choices": [
+        {
+          "value": 1,
+          "label": "Physician referral"
+        },
+        {
+          "value": 2,
+          "label": "Clinic referral"
+        },
+        {
+          "value": 3,
+          "label": "HMO referral"
+        },
+        {
+          "value": 4,
+          "label": "Transfer from a hospital"
+        },
+        {
+          "value": 5,
+          "label": "Transfer from a skilled nursing facility (SNF)"
+        },
+        {
+          "value": 6,
+          "label": "Transfer from another health care facility"
+        },
+        {
+          "value": 7,
+          "label": "Emergency room"
+        },
+        {
+          "value": 8,
+          "label": "Court / law enforcement"
+        },
+        {
+          "value": 9,
+          "label": "Not available"
+        },
+        {
+          "value": 10,
+          "label": "Transfer from critical access hospital"
+        },
+        {
+          "value": 11,
+          "label": "Normal delivery"
+        },
+        {
+          "value": 12,
+          "label": "Premature delivery"
+        },
+        {
+          "value": 13,
+          "label": "Sick baby"
+        },
+        {
+          "value": 14,
+          "label": "Extramural birth"
+        },
+        {
+          "value": 15,
+          "label": "Not available"
+        },
+        {
+          "value": 17,
+          "label": "Not available"
+        },
+        {
+          "value": 18,
+          "label": "Transfer from another home health agency"
+        },
+        {
+          "value": 19,
+          "label": "Readmission to same home health agency"
+        },
+        {
+          "value": 20,
+          "label": "Not mapped"
+        },
+        {
+          "value": 21,
+          "label": "Unknown / invalid"
+        },
+        {
+          "value": 22,
+          "label": "Transfer from hospital inpatient (same facility, separate claim)"
+        },
+        {
+          "value": 23,
+          "label": "Born inside this hospital"
+        },
+        {
+          "value": 24,
+          "label": "Born outside this hospital"
+        },
+        {
+          "value": 25,
+          "label": "Transfer from ambulatory surgery center"
+        },
+        {
+          "value": 26,
+          "label": "Transfer from hospice"
+        }
+      ],
+      "what_if_editable": false,
+      "help": "Where the patient was admitted from."
+    },
+    {
+      "key": "medical_specialty",
+      "label": "Admitting specialty",
+      "type": "category",
+      "required": false,
+      "default": "Unknown",
+      "what_if_editable": false,
+      "help": "Specialty of the admitting physician as written in the source data; leave Unknown if not recorded."
+    },
+    {
+      "key": "time_in_hospital",
+      "label": "Length of stay (days)",
+      "type": "int",
+      "required": true,
+      "default": 3,
+      "min": 1,
+      "max": 14,
+      "what_if_editable": true,
+      "help": "Days between admission and discharge, 1 to 14."
+    },
+    {
+      "key": "discharge_disposition_id",
+      "label": "Discharge destination",
+      "type": "category",
+      "required": false,
+      "default": 1,
+      "choices": [
+        {
+          "value": 1,
+          "label": "Discharged to home"
+        },
+        {
+          "value": 2,
+          "label": "Transferred to another short-term hospital"
+        },
+        {
+          "value": 3,
+          "label": "Transferred to skilled nursing facility (SNF)"
+        },
+        {
+          "value": 4,
+          "label": "Transferred to intermediate care facility (ICF)"
+        },
+        {
+          "value": 5,
+          "label": "Transferred to another inpatient care institution"
+        },
+        {
+          "value": 6,
+          "label": "Home with home health service"
+        },
+        {
+          "value": 7,
+          "label": "Left against medical advice (AMA)"
+        },
+        {
+          "value": 8,
+          "label": "Home under care of home IV provider"
+        },
+        {
+          "value": 9,
+          "label": "Admitted as an inpatient to this hospital"
+        },
+        {
+          "value": 10,
+          "label": "Neonate transferred for neonatal aftercare"
+        },
+        {
+          "value": 11,
+          "label": "Expired"
+        },
+        {
+          "value": 12,
+          "label": "Still patient / expected to return for outpatient services"
+        },
+        {
+          "value": 13,
+          "label": "Hospice - home"
+        },
+        {
+          "value": 14,
+          "label": "Hospice - medical facility"
+        },
+        {
+          "value": 15,
+          "label": "Transferred within institution to swing bed"
+        },
+        {
+          "value": 16,
+          "label": "Referred to another institution for outpatient services"
+        },
+        {
+          "value": 17,
+          "label": "Referred to this institution for outpatient services"
+        },
+        {
+          "value": 18,
+          "label": "Not available"
+        },
+        {
+          "value": 19,
+          "label": "Expired at home (hospice)"
+        },
+        {
+          "value": 20,
+          "label": "Expired in a medical facility (hospice)"
+        },
+        {
+          "value": 21,
+          "label": "Expired, place unknown (hospice)"
+        },
+        {
+          "value": 22,
+          "label": "Transferred to rehabilitation facility"
+        },
+        {
+          "value": 23,
+          "label": "Transferred to long-term care hospital"
+        },
+        {
+          "value": 24,
+          "label": "Transferred to Medicaid-certified nursing facility"
+        },
+        {
+          "value": 25,
+          "label": "Not mapped"
+        },
+        {
+          "value": 26,
+          "label": "Unknown / invalid"
+        },
+        {
+          "value": 27,
+          "label": "Transferred to federal health care facility"
+        },
+        {
+          "value": 28,
+          "label": "Transferred to psychiatric hospital"
+        },
+        {
+          "value": 29,
+          "label": "Transferred to critical access hospital"
+        },
+        {
+          "value": 30,
+          "label": "Transferred to other health care institution"
+        }
+      ],
+      "what_if_editable": true,
+      "help": "Where the patient goes after discharge (planned destination while still inpatient)."
+    },
+    {
+      "key": "diag_1",
+      "label": "Primary diagnosis (ICD-9)",
+      "type": "icd9",
+      "required": true,
+      "default": null,
+      "what_if_editable": false,
+      "help": "Primary ICD-9 code, for example 428 or 250.02."
+    },
+    {
+      "key": "diag_2",
+      "label": "Secondary diagnosis (ICD-9)",
+      "type": "icd9",
+      "required": false,
+      "default": null,
+      "what_if_editable": false,
+      "help": "First secondary ICD-9 code, optional."
+    },
+    {
+      "key": "diag_3",
+      "label": "Additional diagnosis (ICD-9)",
+      "type": "icd9",
+      "required": false,
+      "default": null,
+      "what_if_editable": false,
+      "help": "Second secondary ICD-9 code, optional."
+    },
+    {
+      "key": "number_diagnoses",
+      "label": "Number of diagnoses recorded",
+      "type": "int",
+      "required": false,
+      "default": 7,
+      "min": 1,
+      "max": 16,
+      "what_if_editable": true,
+      "help": "Total number of diagnoses entered for the stay."
+    },
+    {
+      "key": "number_inpatient",
+      "label": "Prior inpatient admissions (last year)",
+      "type": "int",
+      "required": true,
+      "default": 0,
+      "min": 0,
+      "max": 21,
+      "what_if_editable": true,
+      "help": "Hospital admissions in the 12 months before this stay."
+    },
+    {
+      "key": "number_emergency",
+      "label": "Prior emergency visits (last year)",
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 76,
+      "what_if_editable": true,
+      "help": "Emergency department visits in the 12 months before this stay."
+    },
+    {
+      "key": "number_outpatient",
+      "label": "Prior outpatient visits (last year)",
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 42,
+      "what_if_editable": true,
+      "help": "Outpatient visits in the 12 months before this stay."
+    },
+    {
+      "key": "num_lab_procedures",
+      "label": "Lab tests during stay",
+      "type": "int",
+      "required": false,
+      "default": 43,
+      "min": 0,
+      "max": 132,
+      "what_if_editable": true,
+      "help": "Number of lab tests performed during the stay."
+    },
+    {
+      "key": "num_procedures",
+      "label": "Procedures during stay",
+      "type": "int",
+      "required": false,
+      "default": 1,
+      "min": 0,
+      "max": 6,
+      "what_if_editable": true,
+      "help": "Number of non-lab procedures performed during the stay."
+    },
+    {
+      "key": "num_medications",
+      "label": "Distinct medications during stay",
+      "type": "int",
+      "required": true,
+      "default": 15,
+      "min": 1,
+      "max": 81,
+      "what_if_editable": true,
+      "help": "Number of distinct medications administered during the stay; 15 or more counts as polypharmacy."
+    },
+    {
+      "key": "a1c_result",
+      "label": "HbA1c result",
+      "type": "category",
+      "required": false,
+      "default": "NotMeasured",
+      "choices": [
+        {
+          "value": "NotMeasured",
+          "label": "Not measured"
+        },
+        {
+          "value": "Norm",
+          "label": "Normal"
+        },
+        {
+          "value": ">7",
+          "label": "Above 7%"
+        },
+        {
+          "value": ">8",
+          "label": "Above 8%"
+        }
+      ],
+      "what_if_editable": true,
+      "help": "HbA1c test result during the stay, if measured."
+    },
+    {
+      "key": "max_glu_serum",
+      "label": "Glucose serum test",
+      "type": "category",
+      "required": false,
+      "default": "NotMeasured",
+      "choices": [
+        {
+          "value": "NotMeasured",
+          "label": "Not measured"
+        },
+        {
+          "value": "Norm",
+          "label": "Normal"
+        },
+        {
+          "value": ">200",
+          "label": "Above 200 mg/dL"
+        },
+        {
+          "value": ">300",
+          "label": "Above 300 mg/dL"
+        }
+      ],
+      "what_if_editable": true,
+      "help": "Maximum glucose serum test result during the stay, if measured."
+    },
+    {
+      "key": "medications",
+      "label": "Diabetes medications",
+      "type": "medications",
+      "required": false,
+      "default": {},
+      "choices": [
+        {
+          "value": "metformin",
+          "label": "metformin (Biguanide)"
+        },
+        {
+          "value": "repaglinide",
+          "label": "repaglinide (Meglitinide)"
+        },
+        {
+          "value": "nateglinide",
+          "label": "nateglinide (Meglitinide)"
+        },
+        {
+          "value": "chlorpropamide",
+          "label": "chlorpropamide (Sulfonylurea)"
+        },
+        {
+          "value": "glimepiride",
+          "label": "glimepiride (Sulfonylurea)"
+        },
+        {
+          "value": "acetohexamide",
+          "label": "acetohexamide (Sulfonylurea)"
+        },
+        {
+          "value": "glipizide",
+          "label": "glipizide (Sulfonylurea)"
+        },
+        {
+          "value": "glyburide",
+          "label": "glyburide (Sulfonylurea)"
+        },
+        {
+          "value": "tolbutamide",
+          "label": "tolbutamide (Sulfonylurea)"
+        },
+        {
+          "value": "pioglitazone",
+          "label": "pioglitazone (Thiazolidinedione)"
+        },
+        {
+          "value": "rosiglitazone",
+          "label": "rosiglitazone (Thiazolidinedione)"
+        },
+        {
+          "value": "acarbose",
+          "label": "acarbose (Alpha-glucosidase inhibitor)"
+        },
+        {
+          "value": "miglitol",
+          "label": "miglitol (Alpha-glucosidase inhibitor)"
+        },
+        {
+          "value": "troglitazone",
+          "label": "troglitazone (Thiazolidinedione)"
+        },
+        {
+          "value": "tolazamide",
+          "label": "tolazamide (Sulfonylurea)"
+        },
+        {
+          "value": "examide",
+          "label": "examide (Loop diuretic)"
+        },
+        {
+          "value": "citoglipton",
+          "label": "citoglipton (DPP-4 inhibitor)"
+        },
+        {
+          "value": "insulin",
+          "label": "insulin (Insulin)"
+        },
+        {
+          "value": "glyburide-metformin",
+          "label": "glyburide-metformin (Sulfonylurea + biguanide)"
+        },
+        {
+          "value": "glipizide-metformin",
+          "label": "glipizide-metformin (Sulfonylurea + biguanide)"
+        },
+        {
+          "value": "glimepiride-pioglitazone",
+          "label": "glimepiride-pioglitazone (Sulfonylurea + thiazolidinedione)"
+        },
+        {
+          "value": "metformin-rosiglitazone",
+          "label": "metformin-rosiglitazone (Biguanide + thiazolidinedione)"
+        },
+        {
+          "value": "metformin-pioglitazone",
+          "label": "metformin-pioglitazone (Biguanide + thiazolidinedione)"
+        }
+      ],
+      "what_if_editable": true,
+      "help": "Active diabetes medications with their status: Steady (continued), Up (dose increased) or Down (dose decreased)."
+    },
+    {
+      "key": "med_change",
+      "label": "Diabetes medication changed during stay",
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "what_if_editable": true,
+      "help": "True if any diabetes medication was started, stopped or had its dose changed."
+    },
+    {
+      "key": "diabetes_med",
+      "label": "Diabetes medication prescribed",
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "what_if_editable": true,
+      "help": "True if any diabetes medication was prescribed during the stay."
+    }
+  ],
+  "thresholds": {
+    "moderate": 0.095,
+    "high": 0.1502,
+    "critical": 0.2411
+  },
+  "tier_policy": "Tier cut-offs are fixed at training time from the calibrated score distribution of the validation split: critical = at or above the 95th percentile (top 5% of patients), high = 80th to 95th percentile (next 15%), moderate = 50th to 80th percentile (next 30%), low = below the median. High and critical flags require clinician review. The cut-offs are capacity-based: they keep the review workload at about one patient in five; observed readmission rates per tier are measured on the held-out test split.",
+  "tiers": [
+    {
+      "tier": "low",
+      "min_probability": 0.0,
+      "max_probability": 0.095,
+      "share_pct": 50.6,
+      "observed_rate": 0.0669,
+      "lift": 0.6
+    },
+    {
+      "tier": "moderate",
+      "min_probability": 0.095,
+      "max_probability": 0.1502,
+      "share_pct": 29.24,
+      "observed_rate": 0.1211,
+      "lift": 1.09
+    },
+    {
+      "tier": "high",
+      "min_probability": 0.1502,
+      "max_probability": 0.2411,
+      "share_pct": 14.69,
+      "observed_rate": 0.1679,
+      "lift": 1.51
+    },
+    {
+      "tier": "critical",
+      "min_probability": 0.2411,
+      "max_probability": null,
+      "share_pct": 5.47,
+      "observed_rate": 0.3183,
+      "lift": 2.86
+    }
+  ],
+  "metrics": {
+    "roc_auc": 0.662,
+    "pr_auc": 0.214,
+    "brier": 0.09484,
+    "log_loss": 0.33146,
+    "prevalence": 0.1113,
+    "n_test": 19821
+  },
+  "roc_curve": [
+    {
+      "x": 0.0,
+      "y": 0.0,
+      "threshold": 1.0
+    },
+    {
+      "x": 0.0035,
+      "y": 0.0204,
+      "threshold": 0.4187
+    },
+    {
+      "x": 0.0072,
+      "y": 0.0381,
+      "threshold": 0.3624
+    },
+    {
+      "x": 0.0106,
+      "y": 0.0544,
+      "threshold": 0.3349
+    },
+    {
+      "x": 0.0146,
+      "y": 0.0689,
+      "threshold": 0.3131
+    },
+    {
+      "x": 0.0183,
+      "y": 0.0865,
+      "threshold": 0.2947
+    },
+    {
+      "x": 0.0232,
+      "y": 0.0992,
+      "threshold": 0.2805
+    },
+    {
+      "x": 0.027,
+      "y": 0.1119,
+      "threshold": 0.2699
+    },
+    {
+      "x": 0.0309,
+      "y": 0.1255,
+      "threshold": 0.2599
+    },
+    {
+      "x": 0.0361,
+      "y": 0.1409,
+      "threshold": 0.2503
+    },
+    {
+      "x": 0.0409,
+      "y": 0.1545,
+      "threshold": 0.2423
+    },
+    {
+      "x": 0.0465,
+      "y": 0.1649,
+      "threshold": 0.2343
+    },
+    {
+      "x": 0.053,
+      "y": 0.1744,
+      "threshold": 0.227
+    },
+    {
+      "x": 0.0589,
+      "y": 0.1835,
+      "threshold": 0.2206
+    },
+    {
+      "x": 0.0655,
+      "y": 0.1944,
+      "threshold": 0.2143
+    },
+    {
+      "x": 0.0724,
+      "y": 0.2057,
+      "threshold": 0.2081
+    },
+    {
+      "x": 0.0792,
+      "y": 0.2179,
+      "threshold": 0.202
+    },
+    {
+      "x": 0.0871,
+      "y": 0.2306,
+      "threshold": 0.196
+    },
+    {
+      "x": 0.0945,
+      "y": 0.2433,
+      "threshold": 0.1894
+    },
+    {
+      "x": 0.1024,
+      "y": 0.2578,
+      "threshold": 0.1843
+    },
+    {
+      "x": 0.1112,
+      "y": 0.2723,
+      "threshold": 0.1793
+    },
+    {
+      "x": 0.1222,
+      "y": 0.2927,
+      "threshold": 0.1738
+    },
+    {
+      "x": 0.1337,
+      "y": 0.3117,
+      "threshold": 0.1683
+    },
+    {
+      "x": 0.1449,
+      "y": 0.3294,
+      "threshold": 0.1633
+    },
+    {
+      "x": 0.1577,
+      "y": 0.343,
+      "threshold": 0.1582
+    },
+    {
+      "x": 0.1715,
+      "y": 0.3684,
+      "threshold": 0.153
+    },
+    {
+      "x": 0.1871,
+      "y": 0.3865,
+      "threshold": 0.1478
+    },
+    {
+      "x": 0.2036,
+      "y": 0.4037,
+      "threshold": 0.1429
+    },
+    {
+      "x": 0.2211,
+      "y": 0.43,
+      "threshold": 0.1377
+    },
+    {
+      "x": 0.2401,
+      "y": 0.4536,
+      "threshold": 0.1326
+    },
+    {
+      "x": 0.2613,
+      "y": 0.4798,
+      "threshold": 0.1276
+    },
+    {
+      "x": 0.2845,
+      "y": 0.5125,
+      "threshold": 0.1226
+    },
+    {
+      "x": 0.31,
+      "y": 0.5401,
+      "threshold": 0.1176
+    },
+    {
+      "x": 0.3394,
+      "y": 0.5696,
+      "threshold": 0.1127
+    },
+    {
+      "x": 0.3711,
+      "y": 0.6031,
+      "threshold": 0.1077
+    },
+    {
+      "x": 0.4061,
+      "y": 0.6334,
+      "threshold": 0.1028
+    },
+    {
+      "x": 0.4437,
+      "y": 0.6738,
+      "threshold": 0.0979
+    },
+    {
+      "x": 0.4885,
+      "y": 0.7118,
+      "threshold": 0.0929
+    },
+    {
+      "x": 0.5347,
+      "y": 0.7476,
+      "threshold": 0.0879
+    },
+    {
+      "x": 0.5881,
+      "y": 0.7907,
+      "threshold": 0.0828
+    },
+    {
+      "x": 0.6428,
+      "y": 0.8246,
+      "threshold": 0.0779
+    },
+    {
+      "x": 0.6974,
+      "y": 0.8591,
+      "threshold": 0.0729
+    },
+    {
+      "x": 0.755,
+      "y": 0.8926,
+      "threshold": 0.0679
+    },
+    {
+      "x": 0.8129,
+      "y": 0.9243,
+      "threshold": 0.063
+    },
+    {
+      "x": 0.8641,
+      "y": 0.947,
+      "threshold": 0.0581
+    },
+    {
+      "x": 0.9095,
+      "y": 0.9678,
+      "threshold": 0.0532
+    },
+    {
+      "x": 0.9485,
+      "y": 0.9841,
+      "threshold": 0.0478
+    },
+    {
+      "x": 0.9756,
+      "y": 0.9946,
+      "threshold": 0.0426
+    },
+    {
+      "x": 0.9898,
+      "y": 0.9973,
+      "threshold": 0.0376
+    },
+    {
+      "x": 1.0,
+      "y": 1.0,
+      "threshold": 0.0053
+    }
+  ],
+  "pr_curve": [
+    {
+      "x": 0.0204,
+      "y": 0.4245,
+      "threshold": 0.4191
+    },
+    {
+      "x": 0.0403,
+      "y": 0.3973,
+      "threshold": 0.3587
+    },
+    {
+      "x": 0.0603,
+      "y": 0.3947,
+      "threshold": 0.3287
+    },
+    {
+      "x": 0.0802,
+      "y": 0.3798,
+      "threshold": 0.301
+    },
+    {
+      "x": 0.1001,
+      "y": 0.3453,
+      "threshold": 0.2791
+    },
+    {
+      "x": 0.1201,
+      "y": 0.3411,
+      "threshold": 0.2642
+    },
+    {
+      "x": 0.14,
+      "y": 0.3312,
+      "threshold": 0.251
+    },
+    {
+      "x": 0.1609,
+      "y": 0.3111,
+      "threshold": 0.2372
+    },
+    {
+      "x": 0.1803,
+      "y": 0.2845,
+      "threshold": 0.2227
+    },
+    {
+      "x": 0.2003,
+      "y": 0.268,
+      "threshold": 0.2113
+    },
+    {
+      "x": 0.2211,
+      "y": 0.2562,
+      "threshold": 0.201
+    },
+    {
+      "x": 0.2401,
+      "y": 0.2447,
+      "threshold": 0.191
+    },
+    {
+      "x": 0.2601,
+      "y": 0.2393,
+      "threshold": 0.1836
+    },
+    {
+      "x": 0.28,
+      "y": 0.2312,
+      "threshold": 0.1766
+    },
+    {
+      "x": 0.3009,
+      "y": 0.2291,
+      "threshold": 0.1717
+    },
+    {
+      "x": 0.3203,
+      "y": 0.2242,
+      "threshold": 0.166
+    },
+    {
+      "x": 0.3403,
+      "y": 0.215,
+      "threshold": 0.159
+    },
+    {
+      "x": 0.3602,
+      "y": 0.2126,
+      "threshold": 0.1543
+    },
+    {
+      "x": 0.3802,
+      "y": 0.2075,
+      "threshold": 0.1496
+    },
+    {
+      "x": 0.4001,
+      "y": 0.2012,
+      "threshold": 0.1443
+    },
+    {
+      "x": 0.42,
+      "y": 0.1979,
+      "threshold": 0.1396
+    },
+    {
+      "x": 0.4418,
+      "y": 0.1919,
+      "threshold": 0.1345
+    },
+    {
+      "x": 0.4604,
+      "y": 0.1908,
+      "threshold": 0.1315
+    },
+    {
+      "x": 0.4812,
+      "y": 0.1872,
+      "threshold": 0.1275
+    },
+    {
+      "x": 0.5011,
+      "y": 0.1855,
+      "threshold": 0.1243
+    },
+    {
+      "x": 0.5206,
+      "y": 0.182,
+      "threshold": 0.1208
+    },
+    {
+      "x": 0.5401,
+      "y": 0.1792,
+      "threshold": 0.1176
+    },
+    {
+      "x": 0.5605,
+      "y": 0.1755,
+      "threshold": 0.1142
+    },
+    {
+      "x": 0.5813,
+      "y": 0.1724,
+      "threshold": 0.111
+    },
+    {
+      "x": 0.6004,
+      "y": 0.1704,
+      "threshold": 0.1084
+    },
+    {
+      "x": 0.6212,
+      "y": 0.1666,
+      "threshold": 0.1051
+    },
+    {
+      "x": 0.6402,
+      "y": 0.1632,
+      "threshold": 0.1021
+    },
+    {
+      "x": 0.6606,
+      "y": 0.1611,
+      "threshold": 0.0996
+    },
+    {
+      "x": 0.6806,
+      "y": 0.1591,
+      "threshold": 0.0971
+    },
+    {
+      "x": 0.7005,
+      "y": 0.1555,
+      "threshold": 0.0942
+    },
+    {
+      "x": 0.7204,
+      "y": 0.1541,
+      "threshold": 0.092
+    },
+    {
+      "x": 0.7404,
+      "y": 0.1503,
+      "threshold": 0.089
+    },
+    {
+      "x": 0.7608,
+      "y": 0.1468,
+      "threshold": 0.086
+    },
+    {
+      "x": 0.7802,
+      "y": 0.145,
+      "threshold": 0.0839
+    },
+    {
+      "x": 0.8015,
+      "y": 0.1428,
+      "threshold": 0.0814
+    },
+    {
+      "x": 0.8206,
+      "y": 0.1395,
+      "threshold": 0.0786
+    },
+    {
+      "x": 0.8405,
+      "y": 0.1371,
+      "threshold": 0.0761
+    },
+    {
+      "x": 0.8604,
+      "y": 0.1333,
+      "threshold": 0.0726
+    },
+    {
+      "x": 0.8808,
+      "y": 0.1311,
+      "threshold": 0.07
+    },
+    {
+      "x": 0.9021,
+      "y": 0.1281,
+      "threshold": 0.0667
+    },
+    {
+      "x": 0.9203,
+      "y": 0.1254,
+      "threshold": 0.0638
+    },
+    {
+      "x": 0.9411,
+      "y": 0.1227,
+      "threshold": 0.0602
+    },
+    {
+      "x": 0.9606,
+      "y": 0.1184,
+      "threshold": 0.0548
+    },
+    {
+      "x": 0.9801,
+      "y": 0.1157,
+      "threshold": 0.0494
+    },
+    {
+      "x": 1.0,
+      "y": 0.1115,
+      "threshold": 0.0281
+    }
+  ],
+  "calibration": [
+    {
+      "bin_lower": 0.0053,
+      "bin_upper": 0.0552,
+      "mean_predicted": 0.0468,
+      "observed_rate": 0.0464,
+      "count": 1983
+    },
+    {
+      "bin_lower": 0.0552,
+      "bin_upper": 0.0652,
+      "mean_predicted": 0.0604,
+      "observed_rate": 0.0525,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.0653,
+      "bin_upper": 0.0744,
+      "mean_predicted": 0.0697,
+      "observed_rate": 0.0671,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.0744,
+      "bin_upper": 0.0838,
+      "mean_predicted": 0.079,
+      "observed_rate": 0.0782,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.0838,
+      "bin_upper": 0.0943,
+      "mean_predicted": 0.0888,
+      "observed_rate": 0.0903,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.0943,
+      "bin_upper": 0.1072,
+      "mean_predicted": 0.1005,
+      "observed_rate": 0.1049,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.1072,
+      "bin_upper": 0.1244,
+      "mean_predicted": 0.1153,
+      "observed_rate": 0.1165,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.1244,
+      "bin_upper": 0.1508,
+      "mean_predicted": 0.1366,
+      "observed_rate": 0.1377,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.1508,
+      "bin_upper": 0.1978,
+      "mean_predicted": 0.171,
+      "observed_rate": 0.168,
+      "count": 1982
+    },
+    {
+      "bin_lower": 0.1978,
+      "bin_upper": 0.8025,
+      "mean_predicted": 0.2706,
+      "observed_rate": 0.2518,
+      "count": 1982
+    }
+  ],
+  "confusion": [
+    {
+      "label": "moderate+",
+      "threshold": 0.095,
+      "tp": 1536,
+      "fp": 8255,
+      "tn": 9359,
+      "fn": 671,
+      "precision": 0.1569,
+      "recall": 0.696,
+      "specificity": 0.5313,
+      "f1": 0.256,
+      "flagged_pct": 49.4
+    },
+    {
+      "label": "high+ (review required)",
+      "threshold": 0.1502,
+      "tp": 834,
+      "fp": 3162,
+      "tn": 14452,
+      "fn": 1373,
+      "precision": 0.2087,
+      "recall": 0.3779,
+      "specificity": 0.8205,
+      "f1": 0.2689,
+      "flagged_pct": 20.16
+    },
+    {
+      "label": "critical",
+      "threshold": 0.2411,
+      "tp": 345,
+      "fp": 739,
+      "tn": 16875,
+      "fn": 1862,
+      "precision": 0.3183,
+      "recall": 0.1563,
+      "specificity": 0.958,
+      "f1": 0.2097,
+      "flagged_pct": 5.47
+    }
+  ],
+  "global_importance": [
+    {
+      "feature": "number_inpatient",
+      "label": "Prior inpatient admissions",
+      "importance": 0.2733,
+      "importance_pct": 19.71,
+      "category": "utilization"
+    },
+    {
+      "feature": "discharge_disposition",
+      "label": "Discharge destination",
+      "importance": 0.1932,
+      "importance_pct": 13.93,
+      "category": "discharge"
+    },
+    {
+      "feature": "primary_diagnosis",
+      "label": "Primary diagnosis",
+      "importance": 0.1225,
+      "importance_pct": 8.84,
+      "category": "clinical"
+    },
+    {
+      "feature": "secondary_diagnoses",
+      "label": "Secondary diagnoses",
+      "importance": 0.1148,
+      "importance_pct": 8.28,
+      "category": "clinical"
+    },
+    {
+      "feature": "payer_code",
+      "label": "Insurance / payer",
+      "importance": 0.0821,
+      "importance_pct": 5.92,
+      "category": "demographic"
+    },
+    {
+      "feature": "diabetes_med",
+      "label": "Diabetes medication prescribed",
+      "importance": 0.0717,
+      "importance_pct": 5.17,
+      "category": "medication"
+    },
+    {
+      "feature": "medical_specialty",
+      "label": "Admitting specialty",
+      "importance": 0.0682,
+      "importance_pct": 4.92,
+      "category": "admission"
+    },
+    {
+      "feature": "age_band",
+      "label": "Age",
+      "importance": 0.0519,
+      "importance_pct": 3.74,
+      "category": "demographic"
+    },
+    {
+      "feature": "admission_source",
+      "label": "Admission source",
+      "importance": 0.0478,
+      "importance_pct": 3.45,
+      "category": "admission"
+    },
+    {
+      "feature": "number_emergency",
+      "label": "Prior emergency visits",
+      "importance": 0.0465,
+      "importance_pct": 3.35,
+      "category": "utilization"
+    },
+    {
+      "feature": "number_diagnoses",
+      "label": "Number of diagnoses",
+      "importance": 0.0421,
+      "importance_pct": 3.03,
+      "category": "clinical"
+    },
+    {
+      "feature": "insulin",
+      "label": "Insulin",
+      "importance": 0.0399,
+      "importance_pct": 2.88,
+      "category": "medication"
+    },
+    {
+      "feature": "a1c_result",
+      "label": "HbA1c result",
+      "importance": 0.0357,
+      "importance_pct": 2.58,
+      "category": "lab"
+    },
+    {
+      "feature": "num_medications",
+      "label": "Number of medications",
+      "importance": 0.0345,
+      "importance_pct": 2.49,
+      "category": "medication"
+    },
+    {
+      "feature": "oral_diabetes_meds",
+      "label": "Other diabetes medications",
+      "importance": 0.0332,
+      "importance_pct": 2.39,
+      "category": "medication"
+    },
+    {
+      "feature": "admission_type",
+      "label": "Admission type",
+      "importance": 0.0298,
+      "importance_pct": 2.15,
+      "category": "admission"
+    },
+    {
+      "feature": "race",
+      "label": "Race",
+      "importance": 0.0198,
+      "importance_pct": 1.43,
+      "category": "demographic"
+    },
+    {
+      "feature": "number_outpatient",
+      "label": "Prior outpatient visits",
+      "importance": 0.0196,
+      "importance_pct": 1.41,
+      "category": "utilization"
+    },
+    {
+      "feature": "max_glu_serum",
+      "label": "Glucose serum test",
+      "importance": 0.0161,
+      "importance_pct": 1.16,
+      "category": "lab"
+    },
+    {
+      "feature": "time_in_hospital",
+      "label": "Length of stay",
+      "importance": 0.0119,
+      "importance_pct": 0.86,
+      "category": "clinical"
+    },
+    {
+      "feature": "med_change",
+      "label": "Medication change during stay",
+      "importance": 0.0089,
+      "importance_pct": 0.64,
+      "category": "medication"
+    },
+    {
+      "feature": "gender",
+      "label": "Gender",
+      "importance": 0.0087,
+      "importance_pct": 0.63,
+      "category": "demographic"
+    },
+    {
+      "feature": "num_lab_procedures",
+      "label": "Lab tests during stay",
+      "importance": 0.0083,
+      "importance_pct": 0.6,
+      "category": "clinical"
+    },
+    {
+      "feature": "num_procedures",
+      "label": "Procedures during stay",
+      "importance": 0.006,
+      "importance_pct": 0.44,
+      "category": "clinical"
+    }
+  ],
+  "fairness": [
+    {
+      "attribute": "gender",
+      "group": "Female",
+      "n": 10807,
+      "prevalence": 0.1108,
+      "mean_predicted": 0.113,
+      "roc_auc": 0.6563,
+      "flagged_pct": 19.94,
+      "recall": 0.3709,
+      "precision": 0.206
+    },
+    {
+      "attribute": "gender",
+      "group": "Male",
+      "n": 9014,
+      "prevalence": 0.112,
+      "mean_predicted": 0.1149,
+      "roc_auc": 0.6686,
+      "flagged_pct": 20.42,
+      "recall": 0.3861,
+      "precision": 0.2118
+    },
+    {
+      "attribute": "race",
+      "group": "Caucasian",
+      "n": 14775,
+      "prevalence": 0.1126,
+      "mean_predicted": 0.1152,
+      "roc_auc": 0.664,
+      "flagged_pct": 20.41,
+      "recall": 0.3794,
+      "precision": 0.2093
+    },
+    {
+      "attribute": "race",
+      "group": "African American",
+      "n": 3801,
+      "prevalence": 0.1115,
+      "mean_predicted": 0.1147,
+      "roc_auc": 0.6506,
+      "flagged_pct": 21.81,
+      "recall": 0.3986,
+      "precision": 0.2039
+    },
+    {
+      "attribute": "race",
+      "group": "Hispanic",
+      "n": 372,
+      "prevalence": 0.1048,
+      "mean_predicted": 0.0982,
+      "roc_auc": 0.6773,
+      "flagged_pct": 13.71,
+      "recall": 0.3077,
+      "precision": 0.2353
+    },
+    {
+      "attribute": "race",
+      "group": "Asian",
+      "n": 125,
+      "prevalence": 0.096,
+      "mean_predicted": 0.0832,
+      "roc_auc": null,
+      "flagged_pct": 7.2,
+      "recall": 0.25,
+      "precision": 0.3333
+    },
+    {
+      "attribute": "race",
+      "group": "Other",
+      "n": 291,
+      "prevalence": 0.0687,
+      "mean_predicted": 0.1078,
+      "roc_auc": 0.7296,
+      "flagged_pct": 16.84,
+      "recall": 0.4,
+      "precision": 0.1633
+    },
+    {
+      "attribute": "race",
+      "group": "Unknown",
+      "n": 457,
+      "prevalence": 0.1072,
+      "mean_predicted": 0.0898,
+      "roc_auc": 0.6307,
+      "flagged_pct": 9.41,
+      "recall": 0.2245,
+      "precision": 0.2558
+    },
+    {
+      "attribute": "age_group",
+      "group": "<40",
+      "n": 1282,
+      "prevalence": 0.1045,
+      "mean_predicted": 0.1141,
+      "roc_auc": 0.7416,
+      "flagged_pct": 20.59,
+      "recall": 0.4627,
+      "precision": 0.2348
+    },
+    {
+      "attribute": "age_group",
+      "group": "40-59",
+      "n": 5288,
+      "prevalence": 0.0946,
+      "mean_predicted": 0.0984,
+      "roc_auc": 0.654,
+      "flagged_pct": 13.96,
+      "recall": 0.302,
+      "precision": 0.2046
+    },
+    {
+      "attribute": "age_group",
+      "group": "60-69",
+      "n": 4447,
+      "prevalence": 0.1097,
+      "mean_predicted": 0.1129,
+      "roc_auc": 0.6723,
+      "flagged_pct": 19.61,
+      "recall": 0.4037,
+      "precision": 0.2259
+    },
+    {
+      "attribute": "age_group",
+      "group": "70-79",
+      "n": 5032,
+      "prevalence": 0.1212,
+      "mean_predicted": 0.1226,
+      "roc_auc": 0.6534,
+      "flagged_pct": 23.41,
+      "recall": 0.3836,
+      "precision": 0.1986
+    },
+    {
+      "attribute": "age_group",
+      "group": "80+",
+      "n": 3772,
+      "prevalence": 0.1259,
+      "mean_predicted": 0.125,
+      "roc_auc": 0.6205,
+      "flagged_pct": 25.03,
+      "recall": 0.4,
+      "precision": 0.2013
+    },
+    {
+      "attribute": "payer",
+      "group": "Medicare",
+      "n": 6261,
+      "prevalence": 0.1214,
+      "mean_predicted": 0.1218,
+      "roc_auc": 0.6494,
+      "flagged_pct": 24.01,
+      "recall": 0.4092,
+      "precision": 0.2069
+    },
+    {
+      "attribute": "payer",
+      "group": "Medicaid",
+      "n": 697,
+      "prevalence": 0.1047,
+      "mean_predicted": 0.122,
+      "roc_auc": 0.6156,
+      "flagged_pct": 24.96,
+      "recall": 0.4247,
+      "precision": 0.1782
+    },
+    {
+      "attribute": "payer",
+      "group": "Private/other",
+      "n": 3595,
+      "prevalence": 0.1018,
+      "mean_predicted": 0.098,
+      "roc_auc": 0.6648,
+      "flagged_pct": 13.69,
+      "recall": 0.306,
+      "precision": 0.2276
+    },
+    {
+      "attribute": "payer",
+      "group": "Self-pay/uninsured",
+      "n": 1468,
+      "prevalence": 0.1035,
+      "mean_predicted": 0.1017,
+      "roc_auc": 0.672,
+      "flagged_pct": 14.71,
+      "recall": 0.3092,
+      "precision": 0.2176
+    },
+    {
+      "attribute": "payer",
+      "group": "Unknown",
+      "n": 7800,
+      "prevalence": 0.1097,
+      "mean_predicted": 0.1164,
+      "roc_auc": 0.6713,
+      "flagged_pct": 20.65,
+      "recall": 0.389,
+      "precision": 0.2067
+    }
+  ],
+  "benchmarks": [
+    {
+      "name": "Logistic regression (deployed)",
+      "roc_auc": 0.662,
+      "pr_auc": 0.214,
+      "brier": 0.09484,
+      "deployed": true
+    },
+    {
+      "name": "Gradient boosting (HistGradientBoosting)",
+      "roc_auc": 0.6689,
+      "pr_auc": 0.2219,
+      "brier": 0.09437,
+      "deployed": false
+    },
+    {
+      "name": "Prior-admissions-only baseline",
+      "roc_auc": 0.595,
+      "pr_auc": 0.1658,
+      "brier": 0.09671,
+      "deployed": false
+    }
+  ],
+  "score_distribution": [
+    {
+      "bin_lower": 0.0,
+      "bin_upper": 0.025,
+      "count": 13,
+      "readmitted": 0
+    },
+    {
+      "bin_lower": 0.025,
+      "bin_upper": 0.05,
+      "count": 1191,
+      "readmitted": 48
+    },
+    {
+      "bin_lower": 0.05,
+      "bin_upper": 0.075,
+      "count": 4862,
+      "readmitted": 291
+    },
+    {
+      "bin_lower": 0.075,
+      "bin_upper": 0.1,
+      "count": 4783,
+      "readmitted": 420
+    },
+    {
+      "bin_lower": 0.1,
+      "bin_upper": 0.125,
+      "count": 3090,
+      "readmitted": 352
+    },
+    {
+      "bin_lower": 0.125,
+      "bin_upper": 0.15,
+      "count": 1869,
+      "readmitted": 259
+    },
+    {
+      "bin_lower": 0.15,
+      "bin_upper": 0.175,
+      "count": 1275,
+      "readmitted": 200
+    },
+    {
+      "bin_lower": 0.175,
+      "bin_upper": 0.2,
+      "count": 808,
+      "readmitted": 145
+    },
+    {
+      "bin_lower": 0.2,
+      "bin_upper": 0.225,
+      "count": 575,
+      "readmitted": 101
+    },
+    {
+      "bin_lower": 0.225,
+      "bin_upper": 0.25,
+      "count": 404,
+      "readmitted": 79
+    },
+    {
+      "bin_lower": 0.25,
+      "bin_upper": 0.275,
+      "count": 277,
+      "readmitted": 79
+    },
+    {
+      "bin_lower": 0.275,
+      "bin_upper": 0.3,
+      "count": 199,
+      "readmitted": 54
+    },
+    {
+      "bin_lower": 0.3,
+      "bin_upper": 0.325,
+      "count": 125,
+      "readmitted": 42
+    },
+    {
+      "bin_lower": 0.325,
+      "bin_upper": 0.35,
+      "count": 101,
+      "readmitted": 39
+    },
+    {
+      "bin_lower": 0.35,
+      "bin_upper": 0.375,
+      "count": 72,
+      "readmitted": 29
+    },
+    {
+      "bin_lower": 0.375,
+      "bin_upper": 0.4,
+      "count": 47,
+      "readmitted": 14
+    },
+    {
+      "bin_lower": 0.4,
+      "bin_upper": 0.425,
+      "count": 30,
+      "readmitted": 12
+    },
+    {
+      "bin_lower": 0.425,
+      "bin_upper": 0.45,
+      "count": 32,
+      "readmitted": 10
+    },
+    {
+      "bin_lower": 0.45,
+      "bin_upper": 0.475,
+      "count": 24,
+      "readmitted": 9
+    },
+    {
+      "bin_lower": 0.475,
+      "bin_upper": 1.0,
+      "count": 44,
+      "readmitted": 24
+    }
+  ],
+  "intended_use": "Decision support for care coordinators and clinicians: ranks adult diabetic inpatients by estimated risk of an unplanned readmission within 30 days of discharge so that transitional-care resources go to the patients most likely to benefit. It does not diagnose, does not decide discharge, and every high or critical flag and every intervention plan must be reviewed by a clinician.",
+  "limitations": [
+    "Trained on US hospital data from 1999-2008 (130 hospitals); practice patterns, coding (ICD-9) and populations differ from a present-day hospital, so the model must be re-validated locally before any real use.",
+    "Covers inpatient encounters of patients with diabetes only; it is not validated for other populations.",
+    "No vital signs, lab values beyond HbA1c / glucose categories, clinical notes, functional status or social determinants are available in the dataset; the social screening flags shown in the app are synthetic and are not model inputs.",
+    "Discrimination is modest, as is typical for this dataset: test ROC AUC 0.662 (gradient boosting benchmark 0.669, difference +0.007). The score prioritises attention; it cannot rule readmission in or out for an individual.",
+    "The logistic model was deployed instead of gradient boosting because its per-patient explanations are exact; the benchmark table shows what that choice costs in accuracy.",
+    "Drivers describe statistical associations in historical data, not causes; changing a factor in the what-if simulator shows how the score would change, not a guaranteed change in outcome.",
+    "Demographic attributes (age, gender, race, payer) are model inputs; the fairness table reports performance and flag rates per group and should be reviewed before deployment.",
+    "Calendar dates, patient identities and contact details in the application are synthetic; the dataset contains no dates, so trends over time in the dashboard are illustrative."
+  ],
+  "extras": {
+    "top_decile": {
+      "threshold": 0.1978,
+      "share_pct": 10.02,
+      "precision": 0.2513,
+      "recall": 0.2261,
+      "lift": 2.26
+    },
+    "roc_auc_ci95_bootstrap": [
+      0.6495,
+      0.6719
+    ],
+    "calibration_method": "Platt scaling fitted on the validation split",
+    "calibration_slope": 0.9279,
+    "calibration_intercept": -2.0284,
+    "class_imbalance": "class_weight='balanced' during fitting, then probability calibration",
+    "hyperparameter_selection": [
+      {
+        "C": 0.001,
+        "validation_roc_auc": 0.6679
+      },
+      {
+        "C": 0.003,
+        "validation_roc_auc": 0.6672
+      },
+      {
+        "C": 0.01,
+        "validation_roc_auc": 0.6669
+      },
+      {
+        "C": 0.03,
+        "validation_roc_auc": 0.6668
+      },
+      {
+        "C": 0.1,
+        "validation_roc_auc": 0.6668
+      }
+    ],
+    "chosen_C": 0.001,
+    "gradient_boosting_iterations": 278,
+    "n_model_columns": 236,
+    "validation_roc_auc": 0.6679,
+    "random_state": 42,
+    "quick_mode": false,
+    "fairness_age_groups_note": "Age groups follow the dataset's 10-year bands (<40, 40-59, 60-69, 70-79, 80+)."
+  }
+}
